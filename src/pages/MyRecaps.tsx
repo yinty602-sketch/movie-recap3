@@ -18,3 +18,4 @@ export const MyRecaps: React.FC = () => {
     </MobileLayout>
   );
 };
+export default MyRecaps;
