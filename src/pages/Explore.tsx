@@ -15,3 +15,4 @@ export const Explore: React.FC = () => {
     </MobileLayout>
   );
 };
+export default Explore;
