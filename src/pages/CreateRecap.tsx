@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Upload, Film, Mic, Scissors, Check, Loader2 } from 'lucide-react';
 
 const steps = [
@@ -12,6 +12,15 @@ export default function CreateRecap() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
 
   return (
     <div className="min-h-screen px-4 py-6">
@@ -56,16 +65,32 @@ export default function CreateRecap() {
       {/* Upload Area */}
       {currentStep === 1 && (
         <div className="space-y-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*,.mkv"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
           <div className="border-2 border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center bg-white/[0.02]">
             <div className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
               <Upload className="w-8 h-8 text-purple-400" />
             </div>
-            <h3 className="font-semibold mb-1">Upload Movie</h3>
+            <h3 className="font-semibold mb-1">
+              {selectedFile ? selectedFile.name : 'Upload Movie'}
+            </h3>
             <p className="text-xs text-gray-500 text-center mb-4">
-              MP4, MKV, MOV up to 5GB
+              {selectedFile
+                ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB selected`
+                : 'MP4, MKV, MOV up to 5GB'}
             </p>
-            <button className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl text-sm font-semibold active:scale-95 transition-transform">
-              Choose File
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl text-sm font-semibold active:scale-95 transition-transform"
+            >
+              {selectedFile ? 'Change File' : 'Choose File'}
             </button>
           </div>
 
@@ -77,6 +102,7 @@ export default function CreateRecap() {
           </div>
 
           <button
+            type="button"
             onClick={() => setCurrentStep(2)}
             className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl font-semibold active:scale-95 transition-transform"
           >
@@ -114,6 +140,7 @@ export default function CreateRecap() {
           </div>
 
           <button
+            type="button"
             onClick={() => {
               setIsProcessing(true);
               let p = 0;
@@ -140,6 +167,7 @@ export default function CreateRecap() {
           <h3 className="font-semibold mb-3">Choose Voice</h3>
           {['Narrator A', 'Narrator B', 'Cinematic', 'Casual'].map((voice, i) => (
             <button
+              type="button"
               key={voice}
               className={`w-full p-4 rounded-xl border flex items-center justify-between transition-all ${
                 i === 0
@@ -148,44 +176,3 @@ export default function CreateRecap() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
-                  <Mic className="w-5 h-5 text-purple-400" />
-                </div>
-                <div className="text-left">
-                  <p className="font-medium text-sm">{voice}</p>
-                  <p className="text-xs text-gray-500">Preview available</p>
-                </div>
-              </div>
-              {i === 0 && <Check className="w-5 h-5 text-purple-400" />}
-            </button>
-          ))}
-          <button
-            onClick={() => setCurrentStep(4)}
-            className="w-full py-3.5 mt-4 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl font-semibold active:scale-95 transition-transform"
-          >
-            Generate Recap
-          </button>
-        </div>
-      )}
-
-      {/* Export */}
-      {currentStep === 4 && (
-        <div className="space-y-4">
-          <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl p-6 border border-purple-500/30 text-center">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-green-500/20 flex items-center justify-center">
-              <Check className="w-10 h-10 text-green-400" />
-            </div>
-            <h3 className="font-bold text-lg mb-1">Recap Ready!</h3>
-            <p className="text-xs text-gray-400">2:34 • 1080p • 24MB</p>
-          </div>
-          <button className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl font-semibold active:scale-95 transition-transform">
-            Save to GitHub
-          </button>
-          <button className="w-full py-3.5 bg-white/5 border border-white/10 rounded-xl font-semibold active:scale-95 transition-transform">
-            Share Recap
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
