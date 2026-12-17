@@ -16,3 +16,4 @@ export const MovieDetail: React.FC = () => {
     </MobileLayout>
   );
 };
+export default MovieDetail;
