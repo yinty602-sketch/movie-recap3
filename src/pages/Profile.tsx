@@ -15,3 +15,4 @@ export const Profile: React.FC = () => {
     </MobileLayout>
   );
 };
+export default Profile;
