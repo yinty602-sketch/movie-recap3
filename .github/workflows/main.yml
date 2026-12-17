@@ -6,10 +6,6 @@ on:
   pull_request:
     branches: [ main, master ]
 
-defaults:
-  run:
-    working-directory: Movie-recap-app-v2/Movie-recap-app
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,8 +19,19 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Locate project & Install dependencies
+        run: |
+          PKG_PATH=$(find . -maxdepth 4 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$PKG_PATH" ]; then
+            echo "ERROR: package.json not found in repository."
+            ls -la
+            exit 1
+          fi
+          APP_DIR=$(dirname "$PKG_PATH")
+          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
+          echo "Found package.json in: $APP_DIR"
+          npm --prefix "$APP_DIR" install
 
       - name: TypeScript & Vite build
-        run: npm run build
+        run: |
+          npm --prefix "$APP_DIR" run build
